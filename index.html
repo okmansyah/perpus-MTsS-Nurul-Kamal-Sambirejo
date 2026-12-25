@@ -29,7 +29,7 @@
 
         <nav class="nav">
             <p class="nav-label">Umum</p>
-            <a href="#dashboard" data-page="dashboard"><i class="fa-solid fa-gauge-high"></i> Dashboard</a>
+            <a href="#dashboard" data-page="dashboard"><i class="fa-solid fa-house"></i> Beranda</a>
             <a href="#katalog" data-page="katalog"><i class="fa-solid fa-book"></i> Katalog Buku</a>
 
             <p class="nav-label">Sirkulasi</p>
@@ -57,12 +57,20 @@
     </aside>
     <div class="backdrop" id="backdrop"></div>
 
+    <nav class="botnav" aria-label="Menu utama">
+        <a href="#dashboard" data-page="dashboard"><i class="fa-solid fa-house"></i>Beranda</a>
+        <a href="#katalog" data-page="katalog"><i class="fa-solid fa-book"></i>Katalog</a>
+        <a href="#pinjam" data-page="pinjam"><i class="fa-solid fa-arrow-right-from-bracket"></i>Pinjam</a>
+        <a href="#kembali" data-page="kembali"><i class="fa-solid fa-arrow-right-to-bracket"></i>Kembali</a>
+        <button type="button" id="btn-menu-bawah"><i class="fa-solid fa-bars"></i>Menu</button>
+    </nav>
+
     <!-- ================= MAIN ================= -->
     <div class="main">
         <header class="topbar">
             <button class="icon-btn only-mobile" id="btn-menu" aria-label="Menu"><i class="fa-solid fa-bars"></i></button>
             <div class="topbar-title">
-                <h1 id="page-title">Dashboard</h1>
+                <h1 id="page-title">Beranda</h1>
                 <p id="page-sub">Sistem Informasi Perpustakaan</p>
             </div>
             <div class="topbar-actions">
@@ -70,7 +78,7 @@
                 <button class="sync-chip" id="sync-chip" title="Status sinkronisasi — klik untuk sinkron sekarang">
                     <i class="fa-solid fa-circle"></i> <span id="sync-text">Memuat...</span>
                 </button>
-                <button class="icon-btn" id="btn-refresh" title="Sinkron &amp; muat ulang data"><i class="fa-solid fa-rotate"></i></button>
+                <button class="icon-btn" id="btn-refresh" aria-label="Muat ulang data" title="Sinkron &amp; muat ulang data"><i class="fa-solid fa-rotate"></i></button>
             </div>
         </header>
 
@@ -78,36 +86,45 @@
 
             <!-- ============ DASHBOARD ============ -->
             <section class="page" id="page-dashboard">
-                <div class="stats">
-                    <div class="stat"><div class="stat-ico green"><i class="fa-solid fa-book-bookmark"></i></div><div><span>Judul Buku</span><strong id="st-judul">–</strong></div></div>
-                    <div class="stat"><div class="stat-ico blue"><i class="fa-solid fa-layer-group"></i></div><div><span>Eksemplar</span><strong id="st-eks">–</strong></div></div>
-                    <div class="stat"><div class="stat-ico teal"><i class="fa-solid fa-circle-check"></i></div><div><span>Tersedia</span><strong id="st-tersedia">–</strong></div></div>
-                    <div class="stat"><div class="stat-ico amber"><i class="fa-solid fa-hand-holding"></i></div><div><span>Dipinjam</span><strong id="st-dipinjam">–</strong></div></div>
-                    <div class="stat"><div class="stat-ico red"><i class="fa-solid fa-triangle-exclamation"></i></div><div><span>Terlambat</span><strong id="st-telat">–</strong></div></div>
-                    <div class="stat"><div class="stat-ico purple"><i class="fa-solid fa-users"></i></div><div><span>Anggota</span><strong id="st-anggota">–</strong></div></div>
-                </div>
-
-                <div class="grid-2">
-                    <div class="card">
-                        <div class="card-head">
-                            <h3>Peminjaman per Bulan</h3>
-                            <select id="filter-tahun" class="input input-sm"></select>
-                        </div>
-                        <div class="chart-box"><canvas id="ch-bulanan"></canvas></div>
+                <form class="cari-utama" id="form-cari-cepat" role="search">
+                    <h2>Cari buku apa hari ini?</h2>
+                    <div class="cari-baris">
+                        <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+                        <input type="search" id="cari-cepat" placeholder="Judul atau pengarang" aria-label="Cari judul atau pengarang" autocomplete="off">
+                        <button type="submit">Cari</button>
                     </div>
+                    <div class="saran" id="saran-buku" hidden></div>
+                    <div class="sedia">
+                        <p><strong id="st-tersedia">–</strong> dari <b id="st-eks">–</b> buku siap dipinjam</p>
+                        <div class="sedia-bar" aria-hidden="true"><div id="sedia-isi"></div></div>
+                        <ul>
+                            <li><b id="st-judul">–</b> judul</li>
+                            <li><b id="st-dipinjam">–</b> sedang dipinjam</li>
+                            <li class="khusus-petugas"><b id="st-telat">–</b> terlambat</li>
+                            <li class="khusus-petugas"><b id="st-anggota">–</b> anggota</li>
+                        </ul>
+                    </div>
+                </form>
+
+                <div class="judul-bagian"><h2>Paling sering dipinjam</h2><a href="#katalog">Lihat semua buku</a></div>
+                <ol class="rak" id="top-buku"><li class="muted">Belum ada data.</li></ol>
+
+                <div class="judul-bagian"><h2>Statistik</h2></div>
+                <div class="card">
+                    <div class="card-head">
+                        <h3>Peminjaman per Bulan</h3>
+                        <select id="filter-tahun" class="input input-sm" aria-label="Pilih tahun"></select>
+                    </div>
+                    <div class="chart-box"><canvas id="ch-bulanan"></canvas></div>
+                </div>
+                <div class="grid-2">
                     <div class="card">
                         <div class="card-head"><h3>Peminjaman per Tahun</h3></div>
                         <div class="chart-box"><canvas id="ch-tahunan"></canvas></div>
                     </div>
-                </div>
-                <div class="grid-2">
                     <div class="card">
                         <div class="card-head"><h3>Penambahan Koleksi per Tahun</h3></div>
                         <div class="chart-box"><canvas id="ch-akuisisi"></canvas></div>
-                    </div>
-                    <div class="card">
-                        <div class="card-head"><h3>Buku Paling Sering Dipinjam</h3></div>
-                        <ol class="rank-list" id="top-buku"><li class="muted">Belum ada data.</li></ol>
                     </div>
                 </div>
             </section>
@@ -116,19 +133,14 @@
             <section class="page" id="page-katalog">
                 <div class="card">
                     <div class="toolbar">
-                        <div class="search"><i class="fa-solid fa-magnifying-glass"></i><input type="search" id="cari-buku" class="input" placeholder="Cari judul, pengarang, atau penerbit..." autocomplete="off"></div>
-                        <select id="filter-stok" class="input">
+                        <div class="search"><i class="fa-solid fa-magnifying-glass"></i><input type="search" id="cari-buku" class="input" aria-label="Cari buku" placeholder="Cari judul, pengarang, atau penerbit..." autocomplete="off"></div>
+                        <select id="filter-stok" class="input" aria-label="Saring ketersediaan">
                             <option value="">Semua stok</option>
                             <option value="ada">Ada yang tersedia</option>
                             <option value="habis">Stok habis</option>
                         </select>
                     </div>
-                    <div class="table-wrap">
-                        <table>
-                            <thead><tr><th>Judul Buku</th><th>Pengarang</th><th>Penerbit</th><th>Rak</th><th class="t-center">Total</th><th class="t-center">Tersedia</th></tr></thead>
-                            <tbody id="tb-katalog"><tr><td colspan="6" class="loading">Memuat data...</td></tr></tbody>
-                        </table>
-                    </div>
+                    <ul class="buku-list" id="tb-katalog"><li class="kosong">Memuat data...</li></ul>
                     <p class="table-foot" id="info-katalog"></p>
                 </div>
             </section>
