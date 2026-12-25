@@ -603,7 +603,6 @@ function renderStats() {
     $('#st-judul').textContent = ringkasKoleksi().length.toLocaleString('id-ID');
     $('#st-eks').textContent = S.buku.length.toLocaleString('id-ID');
     $('#st-tersedia').textContent = S.buku.filter(isTersedia).length.toLocaleString('id-ID');
-    $('#sedia-isi').style.width = (S.buku.length ? S.buku.filter(isTersedia).length / S.buku.length * 100 : 0) + '%';
     $('#st-dipinjam').textContent = ak.length.toLocaleString('id-ID');
     $('#st-telat').textContent = telat;
     $('#st-anggota').textContent = S.anggota.length.toLocaleString('id-ID');
@@ -641,7 +640,7 @@ function renderDashboard() {
     sel.value = years.includes(+prev) ? prev : String(now);
     const drawBulanan = () => buatChart('ch-bulanan', {
         type: 'bar',
-        data: { labels: BLN3, datasets: [{ data: perBulan[sel.value] || Array(12).fill(0), backgroundColor: '#0f6b45', borderRadius: 6, maxBarThickness: 28 }] },
+        data: { labels: BLN3, datasets: [{ data: perBulan[sel.value] || Array(12).fill(0), backgroundColor: '#0f6b45', borderRadius: 0, maxBarThickness: 28 }] },
         options: chartOpt
     });
     sel.onchange = drawBulanan;
@@ -649,7 +648,7 @@ function renderDashboard() {
     const ty = Object.keys(perTahun).sort();
     buatChart('ch-tahunan', {
         type: 'bar',
-        data: { labels: ty, datasets: [{ data: ty.map(y => perTahun[y]), backgroundColor: '#0f6b45', borderRadius: 6, maxBarThickness: 48 }] },
+        data: { labels: ty, datasets: [{ data: ty.map(y => perTahun[y]), backgroundColor: '#0f6b45', borderRadius: 0, maxBarThickness: 48 }] },
         options: chartOpt
     });
     const ak = {};
@@ -666,23 +665,24 @@ function renderDashboard() {
     const stok = new Map(ringkasKoleksi().map(r => [r.judul.toLowerCase(), r]));
     $('#top-buku').innerHTML = arr.length ? arr.map(([jd, n]) => {
         const r = stok.get(jd.toLowerCase());
-        return `<li><button type="button" data-cari="${esc(jd)}">${sampul(jd, true)}<span class="rak-n">Dipinjam ${n} kali</span>${r ? statusStok(r) : ''}</button></li>`;
+        return `<li><button type="button" data-cari="${esc(jd)}">${bukuRak(jd, r && r.rak)}<span class="rak-n">Dipinjam ${n} kali</span>${r ? statusStok(r) : ''}</button></li>`;
     }).join('') : '<li class="muted">Belum ada data peminjaman.</li>';
 }
 
 // ---------- SAMPUL & PENCARIAN CEPAT ----------
-/** Sampul sederhana dari judul: warna tetap per judul, tanpa gambar (aman offline). */
-function sampul(judul, besar) {
-    let h = 0; for (const c of judul) h = (h * 31 + c.charCodeAt(0)) >>> 0;
-    const kls = (judul.match(/kelas\s+(VIII|VII|IX|[789])\b/i) || [])[1] || '';
-    const nama = judul.replace(/\s*kelas\s+(VIII|VII|IX|[789])\b/i, '').trim() || judul;
-    const isi = besar ? nama : nama.split(/\s+/).filter(w => !/^(dan|untuk|para|di|the|of)$/i.test(w)).slice(0, 2).map(w => w[0]).join('').toUpperCase();
-    return `<span class="sampul s${h % 6}${besar ? ' besar' : ''}" ${besar ? '' : 'aria-hidden="true"'}><span>${esc(isi)}</span>${kls ? `<small>${besar ? 'Kelas ' : ''}${esc(kls.toUpperCase())}</small>` : ''}</span>`;
+/** Warna buku mengikuti kelas: VII, VIII, IX, atau umum. */
+function kelasBuku(judul) {
+    const m = judul.match(/kelas\s+(VIII|VII|IX|[789])\b/i);
+    return m ? ({ 7: 'VII', 8: 'VIII', 9: 'IX' }[m[1]] || m[1].toUpperCase()) : '';
+}
+function kodeRak(rak) { return (rak || '').replace(/^rak\s*/i, ''); }
+/** Punggung buku di rak beranda, dengan label rak seperti buku aslinya. */
+function bukuRak(judul, rak) {
+    const kls = kelasBuku(judul), nama = judul.replace(/\s*kelas\s+(VIII|VII|IX|[789])\b/i, '').trim() || judul;
+    return `<span class="bukurak k${kls || 'umum'} t${judul.length % 3}"><span class="br-judul">${esc(nama)}</span><span class="br-label">${kls ? `Kelas ${kls}` : 'Umum'}${rak ? `<b>${esc(kodeRak(rak))}</b>` : ''}</span></span>`;
 }
 function statusStok(r) {
-    return r.tersedia > 0
-        ? `<span class="stok ada"><i class="fa-solid fa-circle-check" aria-hidden="true"></i> ${r.tersedia} tersedia</span>`
-        : '<span class="stok habis"><i class="fa-solid fa-circle-xmark" aria-hidden="true"></i> Sedang habis</span>';
+    return r.tersedia > 0 ? `<span class="stok ada">${r.tersedia} tersedia</span>` : '<span class="stok habis">Habis dipinjam</span>';
 }
 function bukaKatalog(q) {
     $('#cari-buku').value = q; $('#filter-stok').value = ''; $('#saran-buku').hidden = true;
@@ -706,10 +706,10 @@ function renderKatalog() {
     if (f === 'ada') list = list.filter(r => r.tersedia > 0);
     if (f === 'habis') list = list.filter(r => r.tersedia === 0);
     $('#tb-katalog').innerHTML = list.length ? list.map(r => `
-        <li class="bk">${sampul(r.judul)}
-            <div class="bk-isi"><b>${esc(r.judul)}</b><span>${esc([r.pengarang, r.penerbit].filter(Boolean).join(' · '))}</span></div>
-            <div class="bk-rak">${r.rak ? 'Rak <b>' + esc(r.rak) + '</b>' : ''}</div>
-            <div class="bk-stok">${statusStok(r)}<small>dari ${r.total} buku</small></div>
+        <li class="bk k${kelasBuku(r.judul) || 'umum'}">
+            <div class="bk-rak"><small>Rak</small><b>${esc(kodeRak(r.rak)) || '–'}</b></div>
+            <div class="bk-isi"><b>${esc(r.judul)}</b><span>${esc([r.pengarang, r.penerbit].filter(Boolean).join(', '))}</span></div>
+            <div class="bk-stok">${statusStok(r)}<small>dari ${r.total}</small></div>
         </li>`).join('') : `<li class="kosong"><b>Buku tidak ditemukan</b>Coba kata yang lebih pendek, atau periksa ejaannya.<br><button type="button" class="btn btn-outline" id="btn-hapus-cari">Tampilkan semua buku</button></li>`;
     const hapus = $('#btn-hapus-cari'); if (hapus) hapus.onclick = () => bukaKatalog('');
     $('#info-katalog').textContent = `${list.length} judul ditampilkan · ${S.buku.length} eksemplar total`;

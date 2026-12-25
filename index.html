@@ -87,26 +87,16 @@
             <!-- ============ DASHBOARD ============ -->
             <section class="page" id="page-dashboard">
                 <form class="cari-utama" id="form-cari-cepat" role="search">
-                    <h2>Cari buku apa hari ini?</h2>
+                    <label for="cari-cepat">Cari buku</label>
                     <div class="cari-baris">
-                        <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
-                        <input type="search" id="cari-cepat" placeholder="Judul atau pengarang" aria-label="Cari judul atau pengarang" autocomplete="off">
+                        <input type="search" id="cari-cepat" placeholder="Judul atau pengarang" autocomplete="off">
                         <button type="submit">Cari</button>
+                        <div class="saran" id="saran-buku" hidden></div>
                     </div>
-                    <div class="saran" id="saran-buku" hidden></div>
-                    <div class="sedia">
-                        <p><strong id="st-tersedia">–</strong> dari <b id="st-eks">–</b> buku siap dipinjam</p>
-                        <div class="sedia-bar" aria-hidden="true"><div id="sedia-isi"></div></div>
-                        <ul>
-                            <li><b id="st-judul">–</b> judul</li>
-                            <li><b id="st-dipinjam">–</b> sedang dipinjam</li>
-                            <li class="khusus-petugas"><b id="st-telat">–</b> terlambat</li>
-                            <li class="khusus-petugas"><b id="st-anggota">–</b> anggota</li>
-                        </ul>
-                    </div>
+                    <p class="sedia"><b id="st-tersedia">–</b> dari <b id="st-eks">–</b> buku ada di rak, <b id="st-dipinjam">–</b> sedang dipinjam. Koleksi <b id="st-judul">–</b> judul.<span class="khusus-petugas"> <b id="st-telat">–</b> terlambat, <b id="st-anggota">–</b> anggota.</span></p>
                 </form>
 
-                <div class="judul-bagian"><h2>Paling sering dipinjam</h2><a href="#katalog">Lihat semua buku</a></div>
+                <div class="judul-bagian"><h2>Paling sering dipinjam</h2><a href="#katalog">Semua buku</a></div>
                 <ol class="rak" id="top-buku"><li class="muted">Belum ada data.</li></ol>
 
                 <div class="judul-bagian"><h2>Statistik</h2></div>
