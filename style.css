@@ -433,7 +433,6 @@ body.is-utama .only-petugas { display: none !important; }
 :root { --muted: #55645c; }
 :is(a, button, input, select, textarea, summary):focus-visible { outline: 3px solid #e0a100; outline-offset: 2px; }
 .botnav { display: none; }
-body:not(.is-admin) .khusus-petugas { display: none; }
 
 .judul-bagian { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin: 0 0 14px; }
 .judul-bagian h2 { font-size: 20px; font-weight: 700; }
@@ -523,7 +522,7 @@ body { font-size: 16px; }
 .content .mono, .input.mono { font-family: 'Atkinson Hyperlegible Mono', ui-monospace, Consolas, monospace; font-size: 14px; }
 .kVII { --k: var(--k7); } .kVIII { --k: var(--k8); } .kIX { --k: var(--k9); } .kumum { --k: var(--umum); }
 
-/* Menu: tamu hanya melihat yang bisa dibuka */
+/* Menu */
 .sidebar { background: var(--sidebar); width: 236px; }
 .brand, .sidebar-foot { border: 0; }
 .nav { padding: 6px 0; }
@@ -531,8 +530,6 @@ body { font-size: 16px; }
 .nav a { border-radius: 0; margin: 0; padding: 9px 20px; border-left: 5px solid transparent; padding-left: 15px; }
 .nav a i { display: none; }
 .nav a.active { background: rgba(255,255,255,.1); color: #fff; border-left-color: #f2c230; box-shadow: none; }
-.nav a[data-admin]::after { display: none; }
-body:not(.is-admin) :is(.nav a[data-admin], .nav-label, .botnav a[data-page=pinjam], .botnav a[data-page=kembali]) { display: none; }
 .sidebar-foot { text-align: left; padding: 20px; }
 
 /* Kepala halaman */

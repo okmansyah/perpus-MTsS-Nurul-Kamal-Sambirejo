@@ -777,7 +777,7 @@ function renderKembali() {
             <td>${x.jatuhTempo ? tglPendek(x.jatuhTempo) : '–'} ${x.telat > 0 ? `<span class="badge b-red">+${x.telat} hr</span>` : ''}</td>
         </tr>`).join('') : '<tr><td colspan="4" class="loading">Tidak ada buku yang sedang dipinjam.</td></tr>';
     $$('#tb-dipinjam tr[data-inv]').forEach(tr => {
-        const pilih = () => { $('#kembali-buku').value = tr.dataset.inv; $('#kembali-hasil').hidden = true; previewKembali(); $('#kembali-buku').scrollIntoView({ block: 'center' }); };
+        const pilih = () => { $('#kembali-buku').value = tr.dataset.inv; previewKembali(); $('#kembali-buku').scrollIntoView({ block: 'center' }); };
         tr.addEventListener('click', pilih);
         tr.addEventListener('keydown', e => { if (e.key === 'Enter') pilih(); });
     });
