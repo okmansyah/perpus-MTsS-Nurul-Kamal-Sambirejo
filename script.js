@@ -22,7 +22,7 @@ const TTD_DEFAULT = {
     tempat: 'Sambirejo'
 };
 const IDLE_MENIT = 30;
-const VERSI_WEB = 10;                       // naikkan setiap ada pembaruan (samakan dengan versi.json)
+const VERSI_WEB = 11;                       // naikkan setiap ada pembaruan (samakan dengan versi.json)
 const IN_APP = !!(window.AndroidApp);      // berjalan di dalam APK Android
 const CACHE_KEY = 'perpus_cache_v1';       // salinan data terakhir (untuk offline)
 const OUTBOX_KEY = 'perpus_outbox_v1';     // antrean perubahan yang belum terkirim
@@ -540,6 +540,7 @@ function tampilkan(p) {
     }
     $$('.page').forEach(s => s.classList.toggle('active', s.id === 'page-' + p));
     $$('.nav a, .botnav a').forEach(a => { const on = a.dataset.page === p; a.classList.toggle('active', on); on ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'); });
+    $('#btn-menu-bawah').classList.toggle('active', !$(`.botnav a[data-page="${p}"]`));
     $('#page-title').textContent = PAGES[p][0];
     $('#page-sub').textContent = PAGES[p][1];
     document.body.classList.remove('nav-open');
@@ -769,13 +770,17 @@ function renderKembali() {
     const ak = pinjamanAktif().sort((a, b) => (a.jatuhTempo || 0) - (b.jatuhTempo || 0));
     $('#jml-dipinjam').textContent = ak.length;
     $('#tb-dipinjam').innerHTML = ak.length ? ak.map(x => `
-        <tr data-inv="${esc(x.buku.noInv)}" style="cursor:pointer" title="Klik untuk memilih">
+        <tr data-inv="${esc(x.buku.noInv)}" style="cursor:pointer" tabindex="0" title="Klik untuk memilih">
             <td class="mono">${esc(x.buku.noInv)}</td>
             <td>${esc(x.buku.judul)}</td>
             <td>${esc(x.nama)}${x.kelas ? ' <span class="muted">(' + esc(x.kelas) + ')</span>' : ''}</td>
             <td>${x.jatuhTempo ? tglPendek(x.jatuhTempo) : '–'} ${x.telat > 0 ? `<span class="badge b-red">+${x.telat} hr</span>` : ''}</td>
         </tr>`).join('') : '<tr><td colspan="4" class="loading">Tidak ada buku yang sedang dipinjam.</td></tr>';
-    $$('#tb-dipinjam tr[data-inv]').forEach(tr => tr.addEventListener('click', () => { $('#kembali-buku').value = tr.dataset.inv; previewKembali(); }));
+    $$('#tb-dipinjam tr[data-inv]').forEach(tr => {
+        const pilih = () => { $('#kembali-buku').value = tr.dataset.inv; $('#kembali-hasil').hidden = true; previewKembali(); $('#kembali-buku').scrollIntoView({ block: 'center' }); };
+        tr.addEventListener('click', pilih);
+        tr.addEventListener('keydown', e => { if (e.key === 'Enter') pilih(); });
+    });
     previewKembali();
 }
 function previewKembali() {
@@ -1265,12 +1270,12 @@ function renderDenda() {
         const lunas = /^lunas$/i.test(x.status);
         const a = anggotaByNis(String(x.nis));
         return `<tr>
-            <td>${tg(x.waktuKembali)}<br><span class="muted mono" style="font-size:11px">${esc(x.idDenda)}</span></td>
+            <td>${tg(x.waktuKembali)}<br><span class="muted mono" style="font-size:12px">${esc(x.idDenda)}</span></td>
             <td><b>${esc(x.nama || (a && a.nama) || '')}</b><br><span class="muted mono">${esc(x.nis)}</span>${a && a.kelas ? ` <span class="muted">· ${esc(a.kelas)}</span>` : ''}</td>
             <td>${esc(x.judul)}<br><span class="muted mono">${esc(x.noInventaris)}</span></td>
             <td class="t-center">${esc(x.hariTerlambat)} hr</td>
             <td class="t-right"><b>${rupiah(x.denda)}</b></td>
-            <td>${lunas ? `<span class="badge b-green">Lunas</span><br><span class="muted" style="font-size:11px">${tg(x.tglBayar)}${x.diterimaOleh ? ' · ' + esc(x.diterimaOleh) : ''}</span>` : '<span class="badge b-red">Belum lunas</span>'}${x.pending ? '<span class="badge-pending">menunggu sinkron</span>' : ''}</td>
+            <td>${lunas ? `<span class="badge b-green">Lunas</span><br><span class="muted" style="font-size:12px">${tg(x.tglBayar)}${x.diterimaOleh ? ' · ' + esc(x.diterimaOleh) : ''}</span>` : '<span class="badge b-red">Belum lunas</span>'}${x.pending ? '<span class="badge-pending">menunggu sinkron</span>' : ''}</td>
             <td class="t-right">${lunas ? '' : `<button class="btn btn-success btn-xs" data-bayar="${esc(x.idDenda)}"><i class="fa-solid fa-money-bill"></i> Bayar</button>`}</td>
         </tr>`; }).join('')
         : `<tr><td colspan="7" class="loading">${!isAdmin() ? 'Login untuk melihat catatan denda.' : S.dendaT ? 'Tidak ada catatan denda yang cocok.' : 'Belum dimuat — butuh internet. Klik "Muat Ulang".'}</td></tr>`;
@@ -1308,7 +1313,7 @@ async function muatPetugas() {
         <td class="mono"><b>${esc(p.username)}</b></td><td>${esc(p.nama)}</td>
         <td><span class="badge ${p.peran === 'admin' ? 'b-amber' : 'b-gray'}">${esc(p.peran)}</span></td>
         <td>${p.dibuat ? tglPendek(new Date(p.dibuat)) : '–'}</td>
-        <td class="t-right"><button class="btn btn-danger btn-xs" data-hapus-ptg="${esc(p.username)}"><i class="fa-solid fa-trash"></i></button></td>
+        <td class="t-right"><button class="btn btn-danger btn-xs" data-hapus-ptg="${esc(p.username)}" aria-label="Hapus akun ${esc(p.username)}"><i class="fa-solid fa-trash"></i></button></td>
     </tr>`).join('') : '<tr><td colspan="5" class="loading">Belum ada akun petugas. Tambahkan di bawah.</td></tr>';
     $$('#tb-petugas [data-hapus-ptg]').forEach(b => b.addEventListener('click', async () => {
         const u = b.dataset.hapusPtg;
@@ -1976,6 +1981,13 @@ $('#btn-simpan-set').addEventListener('click', async function () {
 // ==========================================================
 // == MULAI ==
 // ==========================================================
+// Di HP setiap baris tabel tampil sebagai kartu: beri tiap sel nama kolomnya
+$$('.content .table-wrap table').forEach(t => {
+    const kolom = $$('thead th', t).map(th => th.textContent.trim()), tb = $('tbody', t);
+    const beri = () => $$('tr', tb).forEach(tr => [...tr.children].forEach((td, i) => { if (td.colSpan === 1) td.dataset.label = kolom[i] || ''; }));
+    new MutationObserver(beri).observe(tb, { childList: true });
+    beri();
+});
 // Tampilkan data tersimpan dulu (cepat & bisa offline), lalu sinkron dengan server
 if (IN_APP) document.body.classList.add('in-app');
 $('#info-versi').textContent = 'Versi web ' + VERSI_WEB + (IN_APP && window.AndroidApp.versiApk ? ' · APK ' + window.AndroidApp.versiApk() : '');

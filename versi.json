@@ -1,6 +1,6 @@
 {
- "versi": 10,
- "catatan": "Stock opname: cek rak dengan scan label + berita acara",
+ "versi": 11,
+ "catatan": "Desain baru: cari buku di beranda, katalog dan tabel nyaman di HP, menu bawah",
  "files": [
   "index.html",
   "logo.png",
